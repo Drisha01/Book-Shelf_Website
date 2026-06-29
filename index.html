@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookShelf - Book-library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav id="main-nav">
+    <div class="logo" onclick="showPage('home')">Book<span>Shelf</span></div>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="showPage('home',this)">Home</button>
+      <button class="nav-btn" onclick="showPage('library',this)">Library</button>
+      <button class="nav-btn" onclick="showPage('tracker',this)">Tracker</button>
+      <button class="nav-btn" onclick="showPage('wishlist',this)">Wishlist</button>
+      <button class="nav-btn" onclick="showPage('profile',this)">Profile</button>
+    </div>
+    <div class="nav-search-wrap">
+      <svg class="si" viewBox="0 0 20 20" fill="none">
+        <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.7" />
+        <path d="M15 15l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </svg>
+      <input id="nav-search" type="text" placeholder="Search books, authors…" oninput="handleNavSearch(this.value)"
+        onkeydown="if(event.key==='Enter')goSearch()">
+      <div class="search-dropdown" id="search-dropdown"></div>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" onclick="toggleDark()" title="Toggle theme" id="theme-btn">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path
+            d="M10 2v2M10 16v2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M2 10h2M16 10h2M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42"
+            stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.7" />
+        </svg>
+      </button>
+      <button class="icon-btn" onclick="showPage('wishlist')" title="Wishlist">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M10 16s-7-4.5-7-9a4 4 0 0 1 7-2.65A4 4 0 0 1 17 7c0 4.5-7 9-7 9z" stroke="currentColor"
+            stroke-width="1.7" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <div class="avatar" onclick="showPage('profile')">D</div>
+    </div>
+  </nav>
+
+  <!-- TOAST -->
+  <div class="toast-box" id="toast-box"></div>
+
+  <!-- READING MODE -->
+  <div id="reading-mode">
+    <div class="rm-toolbar">
+      <button class="back-btn rm-back" onclick="closeReader()">
+        <svg viewBox="0 0 20 20" fill="none" width="16" height="16">
+          <path d="M13 4l-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        Exit Reader
+      </button>
+      <span class="rm-title" id="rm-title">Book Title</span>
+      <span id="rm-pct" class="rm-pct">0%</span>
+      <div class="pbar rm-pbar">
+        <div class="pfill" id="rm-bar" style="width:0%"></div>
+      </div>
+      <button class="icon-btn" onclick="rmFont(-1)" title="Decrease font">A-</button>
+      <button class="icon-btn" onclick="rmFont(1)" title="Increase font">A+</button>
+      <button class="icon-btn" onclick="toggleRmDark()" title="Theme" id="rm-theme-btn">
+        <svg viewBox="0 0 20 20" fill="none" width="16" height="16">
+          <path d="M17 10.5a7 7 0 1 1-7.5-7C13.36 4 17 7 17 10.5z" stroke="currentColor" stroke-width="1.7" />
+        </svg>
+      </button>
+      <button class="icon-btn" onclick="toggleBookmark()" id="rm-bm-btn" title="Bookmark">
+        <svg viewBox="0 0 20 20" fill="none" width="16" height="16">
+          <path d="M5 3h10v14l-5-3-5 3V3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+    <div class="rm-content" id="rm-content"></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-badge">Your Personal Digital Library</div>
+        <h1>Discover Your Next<br><em>Favourite Book</em></h1>
+        <p>Explore thousands of books, read online, and track your reading journey all in one place.</p>
+        <div class="hero-search">
+          <svg viewBox="0 0 20 20" fill="none" width="18" height="18">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15 15l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <input type="text" id="hero-search" placeholder="Search by title, author, or genre…"
+            onkeydown="if(event.key==='Enter')heroSearch()">
+          <button onclick="heroSearch()">Search</button>
+        </div>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="showPage('library')">
+            <svg viewBox="0 0 20 20" fill="none" width="16" height="16">
+              <path d="M4 5h12M4 10h12M4 15h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            Browse Library
+          </button>
+          <button class="btn btn-outline-w" onclick="showPage('tracker')">
+            <svg viewBox="0 0 20 20" fill="none" width="16" height="16">
+              <polyline points="3,17 7,11 11,14 17,4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+            My Tracker
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat">
+            <div class="n">50K+</div>
+            <div class="l">Books</div>
+          </div>
+          <div class="hstat-div"></div>
+          <div class="hstat">
+            <div class="n">120+</div>
+            <div class="l">Genres</div>
+          </div>
+          <div class="hstat-div"></div>
+          <div class="hstat">
+            <div class="n">10K+</div>
+            <div class="l">Authors</div>
+          </div>
+          <div class="hstat-div"></div>
+          <div class="hstat">
+            <div class="n">Free</div>
+            <div class="l">To Use</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-deco"></div>
+    </div>
+
+    <div class="sec" id="home-cr-sec" style="display:none">
+      <div class="sh">
+        <div>
+          <h2>Continue Reading</h2>
+          <p>Pick up where you left off</p>
+        </div>
+      </div>
+      <div class="cr-cards" id="home-cr-cards"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh">
+        <div>
+          <h2>Featured Books</h2>
+          <p>Hand-picked for you</p>
+        </div><button class="see-all" onclick="showPage('library')">View all →</button>
+      </div>
+      <div class="book-grid" id="home-featured"></div>
+    </div>
+
+    <div class="sec-alt">
+      <div class="sec" style="padding:52px 24px">
+        <div class="sh">
+          <div>
+            <h2>Browse by Category</h2>
+            <p>Find books in your favourite genre</p>
+          </div><button class="see-all" onclick="showPage('library')">All →</button>
+        </div>
+        <div class="cat-grid" id="home-cats"></div>
+      </div>
+    </div>
+
+    <!-- Open Library Search Section -->
+    <div class="sec">
+      <div class="sh">
+        <div>
+          <h2>Search Open Library</h2>
+          <p>Find millions of books from the world's largest open library</p>
+        </div>
+      </div>
+      <div class="ol-search-wrap">
+        <div class="ol-search-bar">
+          <svg viewBox="0 0 20 20" fill="none" width="18">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15 15l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <input type="text" id="ol-search-input" placeholder="Search Open Library — any title, author, ISBN…"
+            onkeydown="if(event.key==='Enter')olSearch()">
+          <button onclick="olSearch()">Search</button>
+        </div>
+        <div id="ol-results" class="ol-results"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sh">
+        <div>
+          <h2>Trending Now</h2>
+          <p>What readers are loving this week</p>
+        </div><button class="see-all" onclick="showPage('library')">See more →</button>
+      </div>
+      <div class="book-grid" id="home-trending"></div>
+    </div>
+
+    <div class="sec-alt">
+      <div class="sec" style="padding:52px 24px">
+        <div class="sh">
+          <div>
+            <h2>Popular Authors</h2>
+            <p>Explore works by beloved storytellers</p>
+          </div>
+        </div>
+        <div class="author-grid" id="home-authors"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sh">
+        <div>
+          <h2>Recently Added</h2>
+          <p>Fresh additions to our library</p>
+        </div>
+      </div>
+      <div class="book-grid" id="home-recent"></div>
+    </div>
+
+    <div class="sec-alt">
+      <div class="sec" style="padding:52px 24px">
+        <div class="sh">
+          <div>
+            <h2>Your Reading Journey</h2>
+          </div><button class="see-all" onclick="showPage('tracker')">Full Tracker →</button>
+        </div>
+        <div class="stat-grid" id="home-stats"></div>
+      </div>
+    </div>
+
+    <div class="sec" style="padding-bottom:0">
+      <div class="nl">
+        <h2>Stay in the Loop</h2>
+        <p>Weekly picks, reading lists, and new arrivals in your inbox.</p>
+        <div class="nl-form">
+          <input type="email" placeholder="Your email address">
+          <button onclick="toast('Thanks for subscribing!')">Subscribe</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="ft-grid">
+        <div>
+          <div class="ft-brand">Book<span>Shelf</span></div>
+          <p class="ft-desc">Your personal digital library. Discover, read, and track thousands of books across every
+            genre.</p>
+        </div>
+        <div class="ft-col">
+          <h4>Library</h4><a href="#" onclick="filterCat('Fiction');showPage('library')">Fiction</a><a href="#"
+            onclick="filterCat('Mystery');showPage('library')">Mystery</a><a href="#"
+            onclick="filterCat('Fantasy');showPage('library')">Fantasy</a><a href="#"
+            onclick="filterCat('Science Fiction');showPage('library')">Sci-Fi</a>
+        </div>
+        <div class="ft-col">
+          <h4>Reading</h4><a href="#" onclick="showPage('tracker')">Book Tracker</a><a href="#"
+            onclick="showPage('wishlist')">Wishlist</a><a href="#" onclick="showPage('profile')">Profile</a>
+        </div>
+        <div class="ft-col">
+          <h4>About</h4><a href="#">About Us</a><a href="#">Privacy Policy</a><a href="#">Terms</a>
+        </div>
+      </div>
+      <div class="ft-bottom"><span>© 2025 BookShelf. Built for book lovers.</span><span>Powered by Open Library
+          API</span></div>
+    </footer>
+  </div>
+
+  <!-- LIBRARY -->
+  <div class="page" id="page-library">
+    <div class="lib-header">
+      <div class="lib-header-inner">
+        <h1>Book Library</h1>
+        <div class="lib-header-search">
+          <svg viewBox="0 0 20 20" fill="none" width="16">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15 15l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <input id="lib-search-input" type="text" placeholder="Search within library…"
+            oninput="state.libSearch=this.value;renderLibrary()">
+        </div>
+      </div>
+      <div class="chip-row" id="lib-chips"></div>
+    </div>
+    <div class="lib-layout">
+      <div class="filter-panel" id="lib-filters"></div>
+      <div>
+        <div class="sort-row">
+          <span id="lib-count" class="lib-count"></span>
+          <select id="lib-sort" onchange="state.libSort=this.value;renderLibrary()" style="margin-left:auto">
+            <option value="rating">Top Rated</option>
+            <option value="year">Newest First</option>
+            <option value="title">A–Z</option>
+            <option value="pages">Page Count</option>
+          </select>
+          <div class="view-toggle">
+            <button class="vt-btn on" id="vt-grid" onclick="setView('grid')" title="Grid view">
+              <svg viewBox="0 0 16 16" fill="none" width="14">
+                <rect x="1" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5" />
+                <rect x="9" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5" />
+                <rect x="1" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5" />
+                <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </button>
+            <button class="vt-btn" id="vt-list" onclick="setView('list')" title="List view">
+              <svg viewBox="0 0 16 16" fill="none" width="14">
+                <path d="M5 4h9M5 8h9M5 12h9M2 4h.5M2 8h.5M2 12h.5" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="lib-results"></div>
+        <div id="lib-load-more" style="text-align:center;margin-top:24px;display:none">
+          <button class="see-all" onclick="loadMore()">Load more books</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOK DETAIL -->
+  <div class="page" id="page-detail">
+    <div class="bd-wrap" id="bd-wrap"></div>
+  </div>
+
+  <!-- TRACKER -->
+  <div class="page" id="page-tracker">
+    <div class="sec">
+      <div class="sh">
+        <div>
+          <h2>Reading Tracker</h2>
+          <p>Track your reading journey</p>
+        </div>
+      </div>
+      <div class="stat-grid" id="tk-stats"></div>
+      <div class="goal-wrap">
+        <svg class="goal-ring-svg" width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="45" fill="none" stroke="var(--bg3)" stroke-width="9" />
+          <circle id="goal-arc" cx="55" cy="55" r="45" fill="none" stroke="var(--accent)" stroke-width="9"
+            stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="0 283" />
+        </svg>
+        <div class="goal-info">
+          <div class="goal-title">2025 Reading Goal</div>
+          <div class="goal-sub" id="goal-sub">0 of 12 books completed</div>
+          <div class="pbar" style="height:8px;border-radius:4px">
+            <div class="pfill" id="goal-bar" style="width:0%"></div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+            <input type="number" id="goal-input" min="1" max="365" value="12">
+            <button class="btn-green" style="padding:8px 14px;font-size:13px;border-radius:8px"
+              onclick="saveGoal()">Save Goal</button>
+          </div>
+        </div>
+      </div>
+      <div class="hm-wrap">
+        <div style="font-weight:700;font-size:14px;margin-bottom:12px;font-family:'Inter',sans-serif">Reading Activity
+        </div>
+        <div class="hm" id="heatmap"></div>
+        <div
+          style="display:flex;gap:4px;align-items:center;margin-top:8px;font-size:11px;color:var(--text3);justify-content:flex-end">
+          Less <div class="hm-cell"></div>
+          <div class="hm-cell l1"></div>
+          <div class="hm-cell l2"></div>
+          <div class="hm-cell l3"></div>
+          <div class="hm-cell l4"></div> More
+        </div>
+      </div>
+      <div class="tk-cols" id="tk-cols"></div>
+    </div>
+  </div>
+
+  <!-- WISHLIST -->
+  <div class="page" id="page-wishlist">
+    <div class="sec">
+      <div class="sh">
+        <div>
+          <h2>My Wishlist</h2>
+          <p id="wl-count">0 books saved</p>
+        </div><button class="see-all" onclick="showPage('library')">Add more →</button>
+      </div>
+      <div id="wl-content"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="page" id="page-profile">
+    <div class="sec">
+      <div class="prof-header">
+        <div class="prof-av">D</div>
+        <div style="flex:1">
+          <div class="prof-name">Drisha Panja</div>
+          <div class="prof-bio">India · Member since January 2025</div>
+          <div class="badges-row" id="prof-badges"></div>
+        </div>
+        <button class="see-all" onclick="toast('Edit profile coming soon!')">Edit Profile</button>
+      </div>
+      <div class="stat-grid" id="prof-stats"></div>
+      <div class="two-col" style="margin-top:22px">
+        <div>
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:14px">Favourite Books</h3>
+          <div id="prof-favs"></div>
+          <h3 style="font-size:18px;font-weight:800;margin:22px 0 14px">Achievements</h3>
+          <div id="prof-badges-big" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"></div>
+        </div>
+        <div>
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:14px">Reading Genres</h3>
+          <div id="prof-genres"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
